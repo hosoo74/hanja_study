@@ -30,7 +30,7 @@
 
 ## M1. DB 구축 + 로그인 + 학습방
 **작업**
-- [DB/init.sql](../DB/init.sql)을 Supabase에 실행 → `hanja` 5,982행 적재.
+- [DB/init.sql](../DB/init.sql)을 Supabase에 실행 → `hanja` 5,982행 적재. (`DB/`와 `data/`는 `.gitignore`라서 GitHub 저장소에는 없고 로컬에만 있다.)
 - `rooms` 테이블 추가: `id`, `user_id`(기본 `auth.uid()`), `name`, `hanja_list jsonb default '{}'`, `created_at`.
 - `rooms` RLS: `user_id = auth.uid()` 행만 조회·생성·수정·삭제.
 - 횟수 +1 DB 함수(RPC) 작성: 학습방·한자를 받아 `hanja_list`의 해당 키 값을 1 증가(본인 방만).
