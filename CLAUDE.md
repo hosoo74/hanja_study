@@ -35,8 +35,13 @@
 - 변경은 작게, 단위가 끝날 때마다 커밋 제안(사용자가 요청할 때만 커밋).
 - 실행 환경은 Windows + PowerShell. 프로젝트가 Node/TypeScript이므로 보조 스크립트는 가급적 Node로 쓴다.
 
-## 명령어 (M0에서 프로젝트를 만든 뒤 확정)
+## 명령어
 ```powershell
-npm run dev     # 로컬 개발 서버
+npm install     # 의존성 설치
+npm run dev     # 로컬 개발 서버 (http://localhost:3000)
 npm run build   # 배포용 빌드
+npm run lint    # 코드 검사
 ```
+- 환경변수: `.env.example`을 복사해 `.env.local`을 만들고 값을 채운다.
+- Next.js 16 / React 19 사용. 이전 버전과 다른 점이 있으니 코드를 쓰기 전에 `node_modules/next/dist/docs/`의 관련 가이드를 확인한다(`AGENTS.md` 참고).
+- `pdf-parse`는 2.x 버전이라 예전 `pdf(buffer)` 함수형이 아닌 클래스(`PDFParse`) API를 쓴다. M2에서 사용 전에 확인한다.
