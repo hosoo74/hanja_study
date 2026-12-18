@@ -2,6 +2,7 @@ import { Suspense } from "react";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
+import AddHanjaForm from "./add-hanja-form";
 
 async function RoomContent({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
@@ -35,11 +36,13 @@ async function RoomContent({ params }: { params: Promise<{ id: string }> }) {
       <section className="empty">
         <p>
           {count === 0
-            ? "아직 한자가 없어요. 파일을 올리면 한자 카드가 만들어져요."
+            ? "아직 한자가 없어요. 아래에서 파일을 올리거나 직접 입력해 보세요."
             : `한자 ${count}개가 들어 있어요.`}
         </p>
-        <p className="muted">파일 업로드와 카드 학습은 다음 단계(M2, M3)에서 만듭니다.</p>
+        <p className="muted">카드 학습은 다음 단계(M3)에서 만듭니다.</p>
       </section>
+
+      <AddHanjaForm roomId={room.id} />
     </>
   );
 }

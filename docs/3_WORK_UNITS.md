@@ -49,7 +49,7 @@
 - `POST /api/rooms/[id]/hanja`: 세션·방 소유자 확인. `file`(파일) 또는 `text`(직접 입력) 중 하나만 받는다.
 - 파일 형식별 텍스트 추출: TXT, DOCX(`mammoth`), 텍스트 PDF(`pdf-parse`). 그 외 형식과 용량 초과(예: 5MB)는 오류 응답.
 - 직접 입력은 `text`를 그대로 사용하고 글자 수 제한(예: 5만 자)을 검사한다.
-- 한자만 추출(`\p{Script=Han}`) → 중복 제거. 한글·영문·숫자·기호가 섞여 있어도 한자만 남긴다(파일과 직접 입력이 같은 함수 사용).
+- 한자만 추출(`\p{Unified_Ideograph}`, NFC 정규화 후) → 중복 제거. 한글·영문·숫자·기호가 섞여 있어도 한자만 남긴다(파일과 직접 입력이 같은 함수 사용).
 - `hanja`에 없는 한자는 `info_missing = true`로 일괄 INSERT(service role).
 - `rooms.hanja_list`에 새 한자만 횟수 0으로 추가(기존 횟수 유지).
 - `/rooms/[id]`에 파일 업로드 UI와 직접 입력창(textarea), 결과(추가된 한자 수) 표시.

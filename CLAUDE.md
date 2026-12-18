@@ -45,4 +45,4 @@ npm run lint    # 코드 검사
 - 환경변수: `.env.example`을 복사해 `.env.local`을 만들고 값을 채운다.
 - Next.js 16 / React 19 사용. 이전 버전과 다른 점이 있으니 코드를 쓰기 전에 `node_modules/next/dist/docs/`의 관련 가이드를 확인한다(`AGENTS.md` 참고).
 - 이 프로젝트는 `cacheComponents`가 켜져 있다. 쿠키·`params`·DB를 읽는 서버 컴포넌트는 `<Suspense>` 안에 두고, Supabase 서버 클라이언트(`lib/supabase/server.ts`)는 `await io()`로 요청 시점에 실행되게 한다. 로그인 보호는 `middleware.ts`가 아니라 `proxy.ts`(`lib/supabase/proxy.ts`)가 맡는다.
-- `pdf-parse`는 2.x 버전이라 예전 `pdf(buffer)` 함수형이 아닌 클래스(`PDFParse`) API를 쓴다. M2에서 사용 전에 확인한다.
+- `pdf-parse`는 2.x 버전이라 예전 `pdf(buffer)` 함수형이 아닌 클래스(`PDFParse`) API를 쓴다(`lib/hanja/read-text.ts`). Next.js 번들에 넣으면 PDF를 못 읽으므로 `next.config.ts`의 `serverExternalPackages`에 `pdf-parse`, `pdfjs-dist`를 둔다.
