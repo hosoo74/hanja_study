@@ -41,7 +41,11 @@ npm install     # 의존성 설치
 npm run dev     # 로컬 개발 서버 (http://localhost:3000)
 npm run build   # 배포용 빌드
 npm run lint    # 코드 검사
+npm test        # 전체 테스트 (Vitest, tests/ 폴더)
+npx vitest tests/extract.test.ts   # 파일 하나만
+npx vitest      # 감시 모드(저장할 때마다 다시 실행)
 ```
+- 테스트는 `tests/*.test.ts`. Supabase는 가짜 객체로 대체하므로 실제 DB·키 없이 돈다. DB·RLS·RPC·화면은 WORK_UNITS 완료 기준대로 직접 확인한다.
 - 환경변수: `.env.example`을 복사해 `.env.local`을 만들고 값을 채운다.
 - Next.js 16 / React 19 사용. 이전 버전과 다른 점이 있으니 코드를 쓰기 전에 `node_modules/next/dist/docs/`의 관련 가이드를 확인한다(`AGENTS.md` 참고).
 - 이 프로젝트는 `cacheComponents`가 켜져 있다. 쿠키·`params`·DB를 읽는 서버 컴포넌트는 `<Suspense>` 안에 두고, Supabase 서버 클라이언트(`lib/supabase/server.ts`)는 `await io()`로 요청 시점에 실행되게 한다. 로그인 보호는 `middleware.ts`가 아니라 `proxy.ts`(`lib/supabase/proxy.ts`)가 맡는다.
