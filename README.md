@@ -1,6 +1,6 @@
 # hanja_study
 
-> **배포 URL: (Render 배포 후 여기에 적는다)**
+> **배포 URL: https://hanja-study-ijkv.onrender.com**
 >
 > 무료 플랜이라 한동안 접속이 없으면 서버가 잠듭니다. 잠든 뒤 첫 접속은 로딩에 30초~1분쯤 걸릴 수 있으니 기다려 주세요.
 
