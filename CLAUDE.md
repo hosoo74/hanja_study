@@ -3,10 +3,10 @@
 한자 학습 카드 서비스. 문서·유인물(TXT/DOCX/텍스트 PDF)을 올리면 한자만 뽑아 카드로 만들고, 뒤집으며 훈음을 외운다.
 
 ## 먼저 읽을 문서
-- [docs/PRD.md](docs/PRD.md): 무엇을 만들고 무엇을 안 만드는가 (Must 3 / Won't 5)
-- [docs/TECH_SPEC.md](docs/TECH_SPEC.md): 기술 구조, DB 설계, 처리 흐름
-- [docs/WORK_UNITS.md](docs/WORK_UNITS.md): 작업 단위 M0~M4와 완료 기준
-- [docs/FINAL_CHECKLIST.md](docs/FINAL_CHECKLIST.md): 배포 후 점검 항목
+- [docs/1_PRD.md](docs/1_PRD.md): 무엇을 만들고 무엇을 안 만드는가 (Must 3 / Won't 5)
+- [docs/2_TECH_SPEC.md](docs/2_TECH_SPEC.md): 기술 구조, DB 설계, 처리 흐름
+- [docs/3_WORK_UNITS.md](docs/3_WORK_UNITS.md): 작업 단위 M0~M4와 완료 기준
+- [docs/4_FINAL_CHECKLIST.md](docs/4_FINAL_CHECKLIST.md): 배포 후 점검 항목
 
 작업은 WORK_UNITS 순서(M0 → M4)대로 하고, 한 단위가 끝나면 완료 기준을 직접 확인한다. 구현 중 문서와 달라지는 부분이 생기면 코드와 **같이 문서를 고친다**.
 
@@ -44,4 +44,5 @@ npm run lint    # 코드 검사
 ```
 - 환경변수: `.env.example`을 복사해 `.env.local`을 만들고 값을 채운다.
 - Next.js 16 / React 19 사용. 이전 버전과 다른 점이 있으니 코드를 쓰기 전에 `node_modules/next/dist/docs/`의 관련 가이드를 확인한다(`AGENTS.md` 참고).
+- 이 프로젝트는 `cacheComponents`가 켜져 있다. 쿠키·`params`·DB를 읽는 서버 컴포넌트는 `<Suspense>` 안에 두고, Supabase 서버 클라이언트(`lib/supabase/server.ts`)는 `await io()`로 요청 시점에 실행되게 한다. 로그인 보호는 `middleware.ts`가 아니라 `proxy.ts`(`lib/supabase/proxy.ts`)가 맡는다.
 - `pdf-parse`는 2.x 버전이라 예전 `pdf(buffer)` 함수형이 아닌 클래스(`PDFParse`) API를 쓴다. M2에서 사용 전에 확인한다.

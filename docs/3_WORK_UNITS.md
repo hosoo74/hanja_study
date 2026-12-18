@@ -1,6 +1,6 @@
 # WORK_UNITS — 작업 단위 (hanja_study)
 
-작성일: 2026-12-18 · 상태: 확정 · 기준 문서: [PRD.md](PRD.md), [TECH_SPEC.md](TECH_SPEC.md)
+작성일: 2026-12-18 · 상태: 확정 · 기준 문서: [1_PRD.md](1_PRD.md), [2_TECH_SPEC.md](2_TECH_SPEC.md)
 
 원칙: 한 단위가 끝나면 **직접 동작을 확인**하고 커밋한다. 앞 단위가 끝나야 다음 단위를 시작한다.
 
@@ -83,7 +83,7 @@
 - Render 웹서비스 생성: GitHub 저장소 연결, 환경변수 3개 등록, 배포.
 - Supabase Auth의 **Site URL**을 Render 배포 URL로 설정.
 - `README.md`를 배포 URL·앱 소개·사용 방법·폴더 구조로 다시 작성.
-- `FINAL_CHECKLIST.md` 작성 후 항목 점검.
+- `4_FINAL_CHECKLIST.md` 작성 후 항목 점검.
 
 **완료 기준**
 - 배포 URL에서 가입 → 학습방 → 업로드 → 카드 학습이 끝까지 동작한다.

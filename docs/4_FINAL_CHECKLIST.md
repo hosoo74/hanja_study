@@ -1,6 +1,6 @@
 # FINAL_CHECKLIST — 최종 점검 (hanja_study)
 
-작성일: 2026-12-18 · 상태: 확정 · 기준 문서: [PRD.md](PRD.md), [TECH_SPEC.md](TECH_SPEC.md), [WORK_UNITS.md](WORK_UNITS.md)
+작성일: 2026-12-18 · 상태: 확정 · 기준 문서: [1_PRD.md](1_PRD.md), [2_TECH_SPEC.md](2_TECH_SPEC.md), [3_WORK_UNITS.md](3_WORK_UNITS.md)
 
 배포 후 **배포 URL에서** 점검한다. 끝낸 항목은 `[x]`로 바꾼다.
 
