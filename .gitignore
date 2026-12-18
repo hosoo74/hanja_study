@@ -21,7 +21,12 @@ DB/supabase/.temp/
 DB/supabase/.branches/
 
 # 저작권 확인 전 데이터 (한국어문회 데이터 포함 병합본)
-data/hanja_merged.json
+data/
+DB/
+
+# MCP 설정(프로젝트 ID 포함) / 과제 안내 PDF
+.mcp.json
+todo_checklist.pdf
 
 # 로컬 도구 설정 / 임시 파일
 .claude/

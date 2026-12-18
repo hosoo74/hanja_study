@@ -1,0 +1,100 @@
+# TECH_SPEC — 기술 명세 (hanja_study)
+
+작성일: 2026-12-18 · 상태: 확정 · 기준 문서: [PRD.md](PRD.md)
+
+## 1. 기술 선택
+| 영역 | 선택 | 비고 |
+|------|------|------|
+| 프론트 + 백엔드 | **Next.js (TypeScript) 1개 서비스** | 화면과 API(Route Handler)를 한 곳에. |
+| 배포 | **Render 웹서비스 1개** | 무료 플랜: 유휴 시 잠들고 메모리 작음 → 큰 파일 제한 필요. |
+| DB / 인증 | **Supabase** (Postgres + Auth) | 이메일+비밀번호 로그인, RLS로 본인 데이터만. |
+| 텍스트 추출 | `mammoth`(DOCX), `pdf-parse`(텍스트 PDF), TXT는 UTF-8 디코딩 | 스캔 PDF·이미지는 범위 밖(PRD W1, W2). |
+| 원본 파일 | **저장하지 않음** | 서버 메모리에서 텍스트만 추출하고 폐기. Supabase Storage 사용 안 함. |
+
+## 2. 구조
+```
+브라우저 (Next.js 화면)
+   │  로그인 / 학습방 / 카드 학습
+   ▼
+Next.js 서버 (Render)
+   ├─ POST /api/rooms/[id]/upload  ← 파일 받음 → 텍스트 추출 → 한자 선별 → DB 저장
+   └─ Supabase 클라이언트 (사용자 토큰으로 호출 → RLS 적용)
+   ▼
+Supabase (Auth + Postgres)
+```
+- 학습방 목록·카드 조회는 화면에서 Supabase를 직접 호출해도 되고, 업로드만 서버 API를 거친다(파일 파싱이 서버에서 필요하므로).
+
+## 3. DB 설계
+
+### hanja (한자 사전, 모두 읽기 가능)
+`data/hanja_merged.json`(5,982자)을 적재.
+| 컬럼 | 타입 | 설명 |
+|------|------|------|
+| hanja | text PK | 한자 1글자 |
+| meanings | text[] | 훈(여러 개) |
+| readings | text[] | 음(여러 개) |
+| info_missing | boolean | 사전에 없어 업로드 때 추가된 한자면 true → 카드에 "한자정보 없음" |
+- 나머지 JSON 필드(급수, 부수, 획수, pairs 등)는 적재하지 않는다(결정).
+- RLS: 로그인한 사용자 SELECT 허용. 업로드 때 신규 한자 INSERT는 서버(service role)에서만.
+
+### rooms (학습방, 한 줄 = 한 방)
+| 컬럼 | 타입 | 설명 |
+|------|------|------|
+| id | uuid PK | |
+| user_id | uuid | `auth.users` 참조, 기본값 `auth.uid()` |
+| name | text | 학습방 이름 |
+| hanja_list | jsonb | 한자별 훈음 확인 횟수. `{"家": 0, "歌": 2}` 형태(키 = 한자, 값 = 횟수). 키가 곧 한자 목록(중복 불가). 기본값 `'{}'` |
+| created_at | timestamptz | |
+- RLS: `user_id = auth.uid()`인 행만 SELECT/INSERT/UPDATE/DELETE.
+- 파일을 더 올리면 새 한자만 횟수 0으로 추가하고, 이미 있는 한자의 횟수는 유지한다.
+- 횟수 증가는 DB 함수(RPC, `jsonb_set`)로 처리해 읽고-쓰기 충돌 없이 +1 한다.
+
+## 4. 핵심 처리 흐름
+
+### 4.1 업로드 → 카드 생성
+1. 로그인 사용자가 학습방에서 파일 선택 → `POST /api/rooms/{id}/upload`.
+2. 서버가 로그인 세션과 방 소유자를 확인.
+3. 확장자별 텍스트 추출(TXT / DOCX / PDF). 지원하지 않는 형식이면 오류 응답.
+4. 한자 선별: 정규식 `\p{Script=Han}` 로 한자만 추출 → 중복 제거(등장 순서 유지).
+5. `hanja` 테이블에 없는 한자는 `info_missing = true`로 INSERT.
+6. `rooms.hanja_list`를 UPDATE: 아직 없는 한자만 횟수 0으로 추가(`새 한자 맵 || 기존 맵`으로 병합해 기존 횟수 유지). 파일을 다시 올려도 기존 한자는 빠지지 않으며, 한자 삭제 기능은 없다.
+7. 추가된 한자 수를 응답.
+
+### 4.2 카드 학습
+1. 방 입장 시 `hanja_list`(한자 → 횟수) 조회 → 해당 한자들의 `hanja` 행 조회.
+2. 카드 순서 정하기: 횟수가 **적은 한자가 먼저** 나오도록 횟수 오름차순으로 묶고, **같은 횟수끼리는 랜덤**으로 섞는다(Fisher-Yates). 순서 자체는 저장하지 않고 입장할 때마다 새로 정한다.
+3. 순서대로 한 장씩 표시: 앞면 한자 → 뒤집어서 훈음을 보면 그 한자의 횟수를 +1(RPC) → [다음 한자].
+   - 횟수는 "뒤집어서 훈음을 본 때"만 센다. 앞면만 보고 넘기면 세지 않는다.
+4. `info_missing`이면 훈음 자리에 "한자정보 없음".
+- 진도 저장 없음(PRD W3). 새로고침하면 처음부터.
+
+## 5. 화면
+| 경로 | 화면 |
+|------|------|
+| `/login` | 회원가입 / 로그인 |
+| `/rooms` | 학습방 목록, 만들기 버튼 |
+| `/rooms/[id]` | 파일 업로드 + 카드 학습 |
+
+## 6. 제한과 주의
+- 업로드 크기 제한(예: 5MB) — Render 무료 메모리 보호. 정확한 값은 작업 단계에서 확정.
+- 한자 판별 범위: 한자 문자만 사용. 한글·영문·숫자·기호는 버린다.
+- 새 한자가 한 번에 많이 들어오면 `hanja`에 일괄 INSERT(건별 INSERT 금지).
+- 데이터 라이선스(PRD §6): 공개 배포 전 이용 조건 확인과 출처 표기.
+
+## 7. 환경변수 (`.env`는 커밋 금지)
+| 이름 | 용도 |
+|------|------|
+| `NEXT_PUBLIC_SUPABASE_URL` | Supabase 프로젝트 URL |
+| `NEXT_PUBLIC_SUPABASE_ANON_KEY` | 브라우저용 공개 키 |
+| `SUPABASE_SERVICE_ROLE_KEY` | 서버 전용. 신규 한자 INSERT에 사용. 브라우저에 노출 금지 |
+
+## 8. 배포
+- Supabase: 프로젝트 생성 → 테이블·RLS 적용 → `hanja` 데이터 적재 → Auth의 **Site URL**을 Render 배포 URL로 설정.
+- Render: GitHub 저장소 연결 → 웹서비스 생성 → 환경변수 3개 등록 → 배포.
+
+## 9. 결정 사항
+- `hanja` 테이블에 급수·부수·획수는 적재하지 않는다.
+- 이메일 인증(확인 메일)은 끈다. 가입하면 바로 로그인된다. Supabase 대시보드 Authentication → Providers → Email에서 "Confirm email"을 끈다.
+
+## 10. 열린 질문
+- 없음.
