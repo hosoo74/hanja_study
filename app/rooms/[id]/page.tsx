@@ -2,7 +2,9 @@ import { Suspense } from "react";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
+import { formatLines, orderHanja } from "@/lib/hanja/cards";
 import AddHanjaForm from "./add-hanja-form";
+import CardStudy, { type Card } from "./card-study";
 
 async function RoomContent({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
@@ -20,7 +22,30 @@ async function RoomContent({ params }: { params: Promise<{ id: string }> }) {
 
   if (!room) notFound();
 
-  const count = Object.keys(room.hanja_list ?? {}).length;
+  const counts = (room.hanja_list ?? {}) as Record<string, number>;
+  const order = orderHanja(counts); // 입장할 때마다 새로 계산
+
+  // hanja 행을 조각으로 나눠 조회(URL 길이 제한 회피)
+  const rows = new Map<
+    string,
+    { meanings: string[]; readings: string[]; pairs: unknown; info_missing: boolean }
+  >();
+  for (let i = 0; i < order.length; i += 200) {
+    const { data } = await supabase
+      .from("hanja")
+      .select("hanja, meanings, readings, pairs, info_missing")
+      .in("hanja", order.slice(i, i + 200));
+    for (const r of data ?? []) rows.set(r.hanja, r);
+  }
+
+  const cards: Card[] = order.map((h) => {
+    const r = rows.get(h);
+    return {
+      hanja: h,
+      missing: !r || r.info_missing,
+      lines: r ? formatLines(r.pairs, r.meanings, r.readings) : [],
+    };
+  });
 
   return (
     <>
@@ -33,14 +58,13 @@ async function RoomContent({ params }: { params: Promise<{ id: string }> }) {
         </div>
       </header>
 
-      <section className="empty">
-        <p>
-          {count === 0
-            ? "아직 한자가 없어요. 아래에서 파일을 올리거나 직접 입력해 보세요."
-            : `한자 ${count}개가 들어 있어요.`}
-        </p>
-        <p className="muted">카드 학습은 다음 단계(M3)에서 만듭니다.</p>
-      </section>
+      {cards.length === 0 ? (
+        <section className="empty">
+          <p>한자가 없습니다. 파일을 올려 주세요.</p>
+        </section>
+      ) : (
+        <CardStudy roomId={room.id} cards={cards} />
+      )}
 
       <AddHanjaForm roomId={room.id} />
     </>

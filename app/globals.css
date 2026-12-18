@@ -283,3 +283,44 @@ input[type="file"] {
   color: var(--accent);
   font-size: 0.9rem;
 }
+
+.study,
+.study-end {
+  text-align: center;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 16px;
+  padding: 28px 20px;
+}
+
+.study-progress {
+  font-size: 0.85rem;
+}
+
+.study-face {
+  min-height: 190px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+}
+
+.study-hanja {
+  font-size: 6rem;
+  line-height: 1.1;
+  font-family: "Noto Serif KR", "Malgun Gothic", serif;
+}
+
+.study-lines {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  font-size: 1.2rem;
+}
+
+.study-actions {
+  display: flex;
+  gap: 8px;
+}
